@@ -644,6 +644,27 @@ function makeScriptHref(link) {
     return makeVSCodeHref(value);
   }
 
+  if (/^vscode:\/\/file\//i.test(value)) {
+    let vscodeUrl;
+    try {
+      vscodeUrl = new URL(value);
+    } catch (error) {
+      throw new Error('Enter a valid web URL or script path.');
+    }
+
+    if (
+      vscodeUrl.hostname !== 'file' ||
+      vscodeUrl.username ||
+      vscodeUrl.password ||
+      vscodeUrl.port ||
+      !/^\/[a-z]:\//i.test(vscodeUrl.pathname)
+    ) {
+      throw new Error('Use a Windows drive path for local scripts.');
+    }
+
+    return new URL(`file://${vscodeUrl.pathname}${vscodeUrl.search}${vscodeUrl.hash}`).href;
+  }
+
   if (/^file:/i.test(value)) {
     let fileUrl;
     try {
